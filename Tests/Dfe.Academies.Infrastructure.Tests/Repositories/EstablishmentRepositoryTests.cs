@@ -86,7 +86,7 @@ namespace Dfe.Academies.Infrastructure.Tests.Repositories
             result[0].EstablishmentName.Should().Be("Open school");
             result[0].LocalAuthority.Should().NotBeNull();
             result[0].LocalAuthority!.Code.Should().Be("123");
-            result[0].LocalAuthority.Name.Should().Be("Requested Authority");
+            result[0].LocalAuthority!.Name.Should().Be("Requested Authority");
         }
 
         [Fact]
