@@ -11,6 +11,9 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment
 {
     public class EstablishmentQueriesTests
     { 
+        private static readonly int[] ExpectedUrns = [101];
+        private static readonly long[] ExpectedPreviousEstablishmentIds = [1001L, 1002L];
+
         private Fixture _fixture;
         private MisEstablishment _misEstablishment; 
         private EducationEstablishmentLink _educationEstablishmentLink;
@@ -250,22 +253,22 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment
                 .ReturnsAsync(establishments);
             mockRepo
                 .Setup(x => x.GetMisEstablishmentsByUrns(
-                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(new[] { 101 })),
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(misEstablishments);
             mockRepo
                 .Setup(x => x.GetEducationEstablishmentLinksByIds(
-                    It.Is<IReadOnlyCollection<long>>(ids => ids.SequenceEqual(new[] { 1001L, 1002L })),
+                    It.Is<IReadOnlyCollection<long>>(ids => ids.SequenceEqual(ExpectedPreviousEstablishmentIds)),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(previousEstablishments);
             mockRepo
                 .Setup(x => x.GetFurtherEducationEstablishmentsByUrns(
-                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(new[] { 101 })),
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(furtherEducationEstablishments);
             mockRepo
                 .Setup(x => x.GetTrustNamesByEstablishmentUrns(
-                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(new[] { 101 })),
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(trustNames);
             mockCensusRepo
