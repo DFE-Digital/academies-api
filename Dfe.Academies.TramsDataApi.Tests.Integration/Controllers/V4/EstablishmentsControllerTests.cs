@@ -1,7 +1,10 @@
 using Dfe.Academies.Tests.Common.Customizations;
+using Dfe.Academies.Infrastructure;
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
 using GovUK.Dfe.CoreLibs.Testing.AutoFixture.Attributes;
 using GovUK.Dfe.CoreLibs.Testing.Mocks.WebApplicationFactory;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using TramsDataApi;
 
 namespace Dfe.Academies.TramsDataApi.Tests.Integration.Controllers.V4;
@@ -253,6 +256,54 @@ public class EstablishmentsControllerTests
         AcademiesApiException exception = await Assert.ThrowsAsync<AcademiesApiException>(() => establishmentsClient.GetEstablishmentsByUkprnsAsync(request));
 
         Assert.Equal(404, exception.StatusCode);
+    }
+
+    [Theory]
+    [CustomAutoData(typeof(CustomWebApplicationDbContextFactoryCustomization<Startup>))]
+    public async Task GetByLocalAuthorityAsync_ShouldReturnOpenEstablishmentsForLocalAuthority(
+        CustomWebApplicationDbContextFactory<Startup> factory,
+        IEstablishmentsV4Client establishmentsClient)
+    {
+        // Arrange
+        factory.TestClaims = default;
+        const string laCode = "330";
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<MstrContext>();
+            var localAuthority = await context.LocalAuthorities.SingleAsync(la => la.Code == laCode);
+            var establishments = await context.Establishments
+                .Where(establishment => establishment.URN == 22 || establishment.URN == 33)
+                .ToListAsync();
+
+            establishments.ForEach(establishment => establishment.LocalAuthorityId = localAuthority.SK);
+            await context.SaveChangesAsync();
+        }
+
+        // Act
+        var result = await establishmentsClient.GetByLocalAuthorityAsync(laCode, default);
+
+        // Assert
+        Assert.Equal(2, result.Count);
+        Assert.All(result, establishment => Assert.Equal(laCode, establishment.LocalAuthorityCode));
+        Assert.Contains(result, establishment => establishment.Urn == "22");
+        Assert.Contains(result, establishment => establishment.Urn == "33");
+    }
+
+    [Theory]
+    [CustomAutoData(typeof(CustomWebApplicationDbContextFactoryCustomization<Startup>))]
+    public async Task GetByLocalAuthorityAsync_ShouldReturnEmptyList_WhenNoEstablishmentsMatch(
+        CustomWebApplicationDbContextFactory<Startup> factory,
+        IEstablishmentsV4Client establishmentsClient)
+    {
+        // Arrange
+        factory.TestClaims = default;
+
+        // Act
+        var result = await establishmentsClient.GetByLocalAuthorityAsync("456", default);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Empty(result);
     }
 
     [Theory]
