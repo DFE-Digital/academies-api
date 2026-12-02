@@ -86,6 +86,36 @@ namespace Dfe.Academies.Application.Establishment
             var establishments = await _establishmentRepository.GetByTrust(trust.SK, cancellationToken).ConfigureAwait(false);
             return establishments.Select(x => MapToEstablishmentDto(x)).ToList();
         }
+        
+        public async Task<List<EstablishmentDto>> GetByLocalAuthority(string laCode, CancellationToken cancellationToken)
+        {
+            var establishments = await _establishmentRepository.GetByLocalAuthority(laCode, cancellationToken).ConfigureAwait(false);
+
+            if (establishments.Count == 0)
+            {
+                return new List<EstablishmentDto>();
+            }
+
+            var urns = establishments.Where(e => e.URN.HasValue).Select(e => e.URN!.Value).Distinct().ToList();
+            var ids = establishments.Where(e => e.SK.HasValue).Select(e => e.SK!.Value).Distinct().ToList();
+
+            var misEstablishments = await _establishmentRepository.GetMisEstablishmentsByUrns(urns, cancellationToken).ConfigureAwait(false);
+            var previousEstablishments = await _establishmentRepository.GetEducationEstablishmentLinksByIds(ids, cancellationToken).ConfigureAwait(false);
+            var furtherEducationEstablishments = await _establishmentRepository.GetFurtherEducationEstablishmentsByUrns(urns, cancellationToken).ConfigureAwait(false);
+            var trustNames = await _establishmentRepository.GetTrustNamesByEstablishmentUrns(urns, cancellationToken).ConfigureAwait(false);
+
+            return establishments.Select(x =>
+            {
+                var urn = x.URN;
+                return MapToEstablishmentDto(
+                    x,
+                    _censusDataRepository.GetCensusDataByURN(urn.GetValueOrDefault()),
+                    urn.HasValue ? misEstablishments.GetValueOrDefault(urn.Value) : null,
+                    x.SK.HasValue ? previousEstablishments.GetValueOrDefault(x.SK.Value) : null,
+                    urn.HasValue ? trustNames.GetValueOrDefault(urn.Value) : null,
+                    urn.HasValue ? furtherEducationEstablishments.GetValueOrDefault(urn.Value) : null);
+            }).ToList();
+        }
 
         public async Task<List<EstablishmentDto>> GetByUrns(int[] Urns, CancellationToken cancellationToken)
         {
@@ -109,7 +139,18 @@ namespace Dfe.Academies.Application.Establishment
             var trustName = _establishmentRepository.GetTrustNameByEstablishmentUrn(establishment.URN).Result;
             var furtherEducationEstablishment =
                 _establishmentRepository.GetFurtherEducationEstablishmentByUrn(establishment.URN);
-            
+
+            return MapToEstablishmentDto(establishment, censusData, misEstablishment, previousEstablishment, trustName, furtherEducationEstablishment);
+        }
+
+        private static EstablishmentDto MapToEstablishmentDto(
+            Domain.Establishment.Establishment establishment,
+            Domain.Census.CensusData? censusData,
+            Domain.Establishment.MisEstablishment? misEstablishment,
+            Domain.Establishment.EducationEstablishmentLink? previousEstablishment,
+            string? trustName,
+            Domain.Establishment.FurtherEducationEstablishment? furtherEducationEstablishment)
+        {
             //add trust name
             var result = new EstablishmentDtoBuilder()
                 .WithBasicDetails(establishment)

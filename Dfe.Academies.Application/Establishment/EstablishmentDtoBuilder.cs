@@ -121,7 +121,7 @@ namespace Dfe.Academies.Application.Establishment
         }
 
         public EstablishmentDtoBuilder WithCensus(Domain.Establishment.Establishment establishment,
-            CensusData censusData)
+            CensusData? censusData)
         {
             // census field descriptions
             //URN School - Unique Reference Number

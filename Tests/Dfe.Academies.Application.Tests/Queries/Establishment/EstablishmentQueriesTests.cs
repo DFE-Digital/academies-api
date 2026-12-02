@@ -11,6 +11,9 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment
 {
     public class EstablishmentQueriesTests
     { 
+        private static readonly int[] ExpectedUrns = [101];
+        private static readonly long[] ExpectedPreviousEstablishmentIds = [1001L, 1002L];
+
         private Fixture _fixture;
         private MisEstablishment _misEstablishment; 
         private EducationEstablishmentLink _educationEstablishmentLink;
@@ -193,6 +196,116 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment
             result.Should().BeAssignableTo(typeof(IEnumerable<int>));
             result.Should().BeEquivalentTo(establishmentUrns);
 
+        }
+
+        [Fact]
+        public async Task GetByLocalAuthority_WhenNoEstablishmentsAreReturned_ReturnsEmptyList()
+        {
+            // Arrange
+            const string laCode = "123";
+            var mockRepo = new Mock<IEstablishmentRepository>();
+            var mockCensusRepo = new Mock<ICensusDataRepository>();
+            mockRepo
+                .Setup(x => x.GetByLocalAuthority(laCode, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Domain.Establishment.Establishment>());
+            var establishmentQueries = new EstablishmentQueries(
+                mockRepo.Object, new Mock<ITrustRepository>().Object, mockCensusRepo.Object);
+
+            // Act
+            var result = await establishmentQueries.GetByLocalAuthority(laCode, CancellationToken.None);
+
+            // Assert
+            result.Should().BeEmpty();
+            mockRepo.Verify(
+                x => x.GetMisEstablishmentsByUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockRepo.Verify(
+                x => x.GetEducationEstablishmentLinksByIds(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockRepo.Verify(
+                x => x.GetFurtherEducationEstablishmentsByUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+            mockRepo.Verify(
+                x => x.GetTrustNamesByEstablishmentUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task GetByLocalAuthority_WhenEstablishmentsAreReturned_ReturnsMappedDtosAndLoadsRelatedDataByDistinctIds()
+        {
+            // Arrange
+            const string laCode = "123";
+            var establishments = new List<Domain.Establishment.Establishment>
+            {
+                new() { URN = 101, SK = 1001, EstablishmentName = "First school" },
+                new() { URN = 101, SK = 1002, EstablishmentName = "Second school" },
+                new() { EstablishmentName = "School without identifiers" }
+            };
+            var mockRepo = new Mock<IEstablishmentRepository>();
+            var mockCensusRepo = new Mock<ICensusDataRepository>();
+            var misEstablishments = new Dictionary<int, MisEstablishment>();
+            var previousEstablishments = new Dictionary<long, EducationEstablishmentLink>();
+            var furtherEducationEstablishments = new Dictionary<int, FurtherEducationEstablishment>();
+            var trustNames = new Dictionary<int, string?> { [101] = "Example Trust" };
+
+            mockRepo
+                .Setup(x => x.GetByLocalAuthority(laCode, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(establishments);
+            mockRepo
+                .Setup(x => x.GetMisEstablishmentsByUrns(
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(misEstablishments);
+            mockRepo
+                .Setup(x => x.GetEducationEstablishmentLinksByIds(
+                    It.Is<IReadOnlyCollection<long>>(ids => ids.SequenceEqual(ExpectedPreviousEstablishmentIds)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(previousEstablishments);
+            mockRepo
+                .Setup(x => x.GetFurtherEducationEstablishmentsByUrns(
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(furtherEducationEstablishments);
+            mockRepo
+                .Setup(x => x.GetTrustNamesByEstablishmentUrns(
+                    It.Is<IReadOnlyCollection<int>>(urns => urns.SequenceEqual(ExpectedUrns)),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(trustNames);
+            mockCensusRepo
+                .Setup(x => x.GetCensusDataByURN(101))
+                .Returns(new Domain.Census.CensusData { PSENELK = "4.5%" });
+
+            var establishmentQueries = new EstablishmentQueries(
+                mockRepo.Object, new Mock<ITrustRepository>().Object, mockCensusRepo.Object);
+
+            // Act
+            var result = await establishmentQueries.GetByLocalAuthority(laCode, CancellationToken.None);
+
+            // Assert
+            result.Should().HaveCount(3);
+            result[0].Name.Should().Be("First school");
+            result[0].Urn.Should().Be("101");
+            result[0].TrustName.Should().Be("Example Trust");
+            result[0].Census.PercentageSen.Should().Be("4.5%");
+            result[1].Name.Should().Be("Second school");
+            result[1].Urn.Should().Be("101");
+            result[2].Name.Should().Be("School without identifiers");
+            result[2].Urn.Should().BeEmpty();
+
+            mockRepo.Verify(
+                x => x.GetMisEstablishmentsByUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            mockRepo.Verify(
+                x => x.GetEducationEstablishmentLinksByIds(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            mockRepo.Verify(
+                x => x.GetFurtherEducationEstablishmentsByUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            mockRepo.Verify(
+                x => x.GetTrustNamesByEstablishmentUrns(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+            mockCensusRepo.Verify(x => x.GetCensusDataByURN(101), Times.Exactly(2));
+            mockCensusRepo.Verify(x => x.GetCensusDataByURN(0), Times.Once);
         }
 
         [Fact]
