@@ -21,5 +21,10 @@ namespace Dfe.Academies.Domain.Interfaces.Repositories
         Task<(IEnumerable<Diocese> dioceses, int recordCount)> SearchDioceses(string name, string code, CancellationToken cancellationToken);
         Task<string?> GetTrustNameByEstablishmentUrn(int? urn);
         FurtherEducationEstablishment? GetFurtherEducationEstablishmentByUrn(int? urn);
+        Task<Dictionary<int, MisEstablishment>> GetMisEstablishmentsByUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken);
+        Task<Dictionary<long, EducationEstablishmentLink>> GetEducationEstablishmentLinksByIds(IReadOnlyCollection<long> ids, CancellationToken cancellationToken);
+        Task<Dictionary<int, FurtherEducationEstablishment>> GetFurtherEducationEstablishmentsByUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken);
+        Task<Dictionary<int, string?>> GetTrustNamesByEstablishmentUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken);
+        Task<List<Establishment.Establishment>> GetByLocalAuthority(string laCode, CancellationToken cancellationToken);
     }
 }

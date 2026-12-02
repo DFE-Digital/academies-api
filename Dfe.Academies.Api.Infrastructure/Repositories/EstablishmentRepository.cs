@@ -161,6 +161,59 @@ namespace Dfe.Academies.Infrastructure.Repositories
             return result;
         }
         
+        public async Task<List<Establishment>> GetByLocalAuthority(string laCode, CancellationToken cancellationToken)
+        {
+            var queryResult = await BaseQuery()
+            .Where(r => r.Establishment.LocalAuthority!.Code == laCode && r.Establishment.CloseDate == null)
+            .ToListAsync(cancellationToken);
+            
+            var result = queryResult.Select(ToEstablishment).ToList();
+            
+            return result;
+        }
+        
+        public async Task<Dictionary<int, MisEstablishment>> GetMisEstablishmentsByUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken)
+        {
+            var items = await misMstrContext.Establishments
+                .Where(m => m.Urn != null && urns.Contains(m.Urn.Value))
+                .ToListAsync(cancellationToken);
+
+            return items.GroupBy(m => m.Urn!.Value).ToDictionary(g => g.Key, g => g.First());
+        }
+
+        public async Task<Dictionary<long, EducationEstablishmentLink>> GetEducationEstablishmentLinksByIds(IReadOnlyCollection<long> ids, CancellationToken cancellationToken)
+        {
+            var items = await context.EducationEstablishmentLinks
+                .Where(e => e.LinkType == "Predecessor" && e.FK_EducationEstablishmentURN != null && ids.Contains(e.FK_EducationEstablishmentURN.Value))
+                .ToListAsync(cancellationToken);
+
+            return items.GroupBy(e => e.FK_EducationEstablishmentURN!.Value).ToDictionary(g => g.Key, g => g.First());
+        }
+
+        public async Task<Dictionary<int, FurtherEducationEstablishment>> GetFurtherEducationEstablishmentsByUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken)
+        {
+            var items = await misMstrContext.FurtherEducationEstablishments
+                .Where(f => urns.Contains(f.ProviderUrn))
+                .ToListAsync(cancellationToken);
+
+            return items.GroupBy(f => f.ProviderUrn).ToDictionary(g => g.Key, g => g.First());
+        }
+
+        public async Task<Dictionary<int, string?>> GetTrustNamesByEstablishmentUrns(IReadOnlyCollection<int> urns, CancellationToken cancellationToken)
+        {
+            var items = await (
+                from establishment in context.Establishments.AsNoTracking()
+                join eet in context.EducationEstablishmentTrusts.AsNoTracking()
+                    on establishment.SK equals eet.EducationEstablishmentId
+                join trust in context.Trusts.AsNoTracking()
+                    on eet.TrustId equals trust.SK
+                where establishment.URN != null && urns.Contains(establishment.URN.Value)
+                select new { Urn = establishment.URN!.Value, trust.Name }
+            ).ToListAsync(cancellationToken);
+
+            return items.GroupBy(i => i.Urn).ToDictionary(g => g.Key, g => (string?)g.First().Name);
+        }
+
         public async Task<string?> GetTrustNameByEstablishmentUrn(int? urn)
         {
             var result = await (
