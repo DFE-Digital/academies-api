@@ -1,3 +1,4 @@
+using Dfe.Academies.Domain.Establishment;
 using Dfe.Academies.Tests.Common.Customizations;
 using Dfe.Academies.Infrastructure;
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
@@ -271,11 +272,17 @@ public class EstablishmentsControllerTests
         {
             var context = scope.ServiceProvider.GetRequiredService<MstrContext>();
             var localAuthority = await context.LocalAuthorities.SingleAsync(la => la.Code == laCode);
+            var groupType = new EstablishmentGroupType { SK = 100, Code = "4", Name = "Local authority maintained schools" };
+            context.EstablishmentGroupTypes.Add(groupType);
             var establishments = await context.Establishments
                 .Where(establishment => establishment.URN == 22 || establishment.URN == 33)
                 .ToListAsync();
 
-            establishments.ForEach(establishment => establishment.LocalAuthorityId = localAuthority.SK);
+            establishments.ForEach(establishment =>
+            {
+                establishment.LocalAuthorityId = localAuthority.SK;
+                establishment.EstablishmentGroupTypeId = groupType.SK;
+            });
             await context.SaveChangesAsync();
         }
 
