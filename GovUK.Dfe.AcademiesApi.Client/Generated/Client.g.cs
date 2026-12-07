@@ -4299,7 +4299,7 @@ namespace GovUK.Dfe.AcademiesApi.Client
         }
 
         /// <summary>
-        /// Retrieves a list of establishments by Local Authority.
+        /// Retrieves a list of local authority maintained establishments by Local Authority.
         /// </summary>
         /// <param name="lACode">Contains the Local Authority Code (LACode) of the establishments.</param>
         /// <returns>Successfully found and returned the establishments.</returns>
@@ -4311,7 +4311,7 @@ namespace GovUK.Dfe.AcademiesApi.Client
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Retrieves a list of establishments by Local Authority.
+        /// Retrieves a list of local authority maintained establishments by Local Authority.
         /// </summary>
         /// <param name="lACode">Contains the Local Authority Code (LACode) of the establishments.</param>
         /// <returns>Successfully found and returned the establishments.</returns>

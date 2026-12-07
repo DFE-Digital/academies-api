@@ -560,7 +560,7 @@ namespace GovUK.Dfe.AcademiesApi.Client.Contracts
         System.Threading.Tasks.Task<System.Collections.ObjectModel.ObservableCollection<EstablishmentResponse>> GetEstablishmentsByUkprnsAsync(UkprnRequestModel model, System.Threading.CancellationToken cancellationToken);
 
         /// <summary>
-        /// Retrieves a list of establishments by Local Authority.
+        /// Retrieves a list of local authority maintained establishments by Local Authority.
         /// </summary>
         /// <param name="lACode">Contains the Local Authority Code (LACode) of the establishments.</param>
         /// <returns>Successfully found and returned the establishments.</returns>
@@ -569,7 +569,7 @@ namespace GovUK.Dfe.AcademiesApi.Client.Contracts
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
-        /// Retrieves a list of establishments by Local Authority.
+        /// Retrieves a list of local authority maintained establishments by Local Authority.
         /// </summary>
         /// <param name="lACode">Contains the Local Authority Code (LACode) of the establishments.</param>
         /// <returns>Successfully found and returned the establishments.</returns>

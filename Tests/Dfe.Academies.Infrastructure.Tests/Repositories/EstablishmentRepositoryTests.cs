@@ -48,10 +48,13 @@ namespace Dfe.Academies.Infrastructure.Tests.Repositories
         }
 
         [Fact]
-        public async Task GetByLocalAuthority_WhenMatchingOpenEstablishmentsExist_ReturnsOnlyThoseEstablishments()
+        public async Task GetByLocalAuthority_ReturnsOnlyOpenEstablishmentsWithGroupTypeCode4ForAuthority()
         {
             var requestedAuthority = new LocalAuthority { SK = 1, Code = "123", Name = "Requested Authority" };
             var otherAuthority = new LocalAuthority { SK = 2, Code = "456", Name = "Other Authority" };
+            _context.EstablishmentGroupTypes.AddRange(
+                new EstablishmentGroupType { SK = 1, Code = "4", Name = "Group type 4" },
+                new EstablishmentGroupType { SK = 2, Code = "2", Name = "Group type 2" });
             _context.LocalAuthorities.AddRange(requestedAuthority, otherAuthority);
             _context.Establishments.AddRange(
                 new Establishment
@@ -59,7 +62,8 @@ namespace Dfe.Academies.Infrastructure.Tests.Repositories
                     SK = 10,
                     URN = 100001,
                     EstablishmentName = "Open school",
-                    LocalAuthorityId = requestedAuthority.SK
+                    LocalAuthorityId = requestedAuthority.SK,
+                    EstablishmentGroupTypeId = 1
                 },
                 new Establishment
                 {
@@ -67,6 +71,7 @@ namespace Dfe.Academies.Infrastructure.Tests.Repositories
                     URN = 100002,
                     EstablishmentName = "Closed school",
                     LocalAuthorityId = requestedAuthority.SK,
+                    EstablishmentGroupTypeId = 1,
                     CloseDate = new DateTime(2020, 1, 1)
                 },
                 new Establishment
@@ -74,7 +79,16 @@ namespace Dfe.Academies.Infrastructure.Tests.Repositories
                     SK = 12,
                     URN = 100003,
                     EstablishmentName = "School in another authority",
-                    LocalAuthorityId = otherAuthority.SK
+                    LocalAuthorityId = otherAuthority.SK,
+                    EstablishmentGroupTypeId = 1
+                },
+                new Establishment
+                {
+                    SK = 13,
+                    URN = 100004,
+                    EstablishmentName = "Open school with group type code 2",
+                    LocalAuthorityId = requestedAuthority.SK,
+                    EstablishmentGroupTypeId = 2
                 });
             await _context.SaveChangesAsync();
 
