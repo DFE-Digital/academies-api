@@ -1327,7 +1327,7 @@
           "EstablishmentsV4",
           "Establishments"
         ],
-        "summary": "Retrieves a list of establishments by Local Authority.",
+        "summary": "Retrieves a list of local authority maintained establishments by Local Authority.",
         "operationId": "GetByLocalAuthority",
         "parameters": [
           {

@@ -164,8 +164,10 @@ namespace Dfe.Academies.Infrastructure.Repositories
         public async Task<List<Establishment>> GetByLocalAuthority(string laCode, CancellationToken cancellationToken)
         {
             var queryResult = await BaseQuery()
-            .Where(r => r.Establishment.LocalAuthority!.Code == laCode && r.Establishment.CloseDate == null)
-            .ToListAsync(cancellationToken);
+                .Where(r => r.Establishment.LocalAuthority!.Code == laCode
+                            && r.Establishment.CloseDate == null
+                            && r.EstablishmentGroupType.Code == "4")
+                .ToListAsync(cancellationToken);
             
             var result = queryResult.Select(ToEstablishment).ToList();
             

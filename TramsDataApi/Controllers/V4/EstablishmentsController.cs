@@ -374,7 +374,7 @@ namespace TramsDataApi.Controllers.V4
             return Ok(response);
         }
                 /// <summary>
-        /// Retrieves a list of establishments by Local Authority.
+        /// Retrieves a list of local authority maintained establishments by Local Authority.
         /// </summary>
         /// <param name="LACode">Contains the Local Authority Code (LACode) of the establishments.</param>
         /// <param name="cancellationToken"></param>
@@ -383,7 +383,7 @@ namespace TramsDataApi.Controllers.V4
         [Route("establishments/localAuthority")]
         [SwaggerOperation(
             Summary = "Get Establishments by Local Authority",
-            Description = "Returns a list of establishments specified by Local Authority Code (LACode).")]
+            Description = "Returns a list of local authority maintained establishments specified by Local Authority Code (LACode).")]
         [SwaggerResponse(200, "Successfully found and returned the establishments.", typeof(List<EstablishmentDto>))]
         [SwaggerResponse(404, "Establishments with specified LACode not found.")]
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1873:Avoid potentially expensive logging", Justification = "Structured logging, handled by log levels")]
