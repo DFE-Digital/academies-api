@@ -163,6 +163,8 @@ namespace Dfe.Academies.Infrastructure.Repositories
         
         public async Task<List<Establishment>> GetByLocalAuthority(string laCode, CancellationToken cancellationToken)
         {
+            // EstablishmentGroupType.Code == "4" is used to filter for only local authority maintained establishments
+            
             var queryResult = await BaseQuery()
                 .Where(r => r.Establishment.LocalAuthority!.Code == laCode
                             && r.Establishment.CloseDate == null
