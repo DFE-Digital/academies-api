@@ -54,6 +54,8 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 1",
                     CloseDate = null,
+                    EstablishmentStatusCode = "1",
+                    EstablishmentStatusName = "Open",
                     Diocese = "Diocese test 0",
                     DioceseCode = "DR01"
                 };
@@ -73,6 +75,8 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 2",
                     CloseDate = null,
+                    EstablishmentStatusCode = "1",
+                    EstablishmentStatusName = "Open",
                     Diocese = "Diocese test 1",
                     DioceseCode = "DR03"
                 };
@@ -92,6 +96,8 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 3",
                     CloseDate = DateTime.UtcNow,
+                    EstablishmentStatusCode = "2",
+                    EstablishmentStatusName = "Closed",
                 };
 
                 var establishment4 = new Establishment
@@ -109,6 +115,8 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituencyv 4",
                     CloseDate = DateTime.UtcNow,
+                    EstablishmentStatusCode = "2",
+                    EstablishmentStatusName = "Closed",
                     Diocese = "Diocese test 2",
                     DioceseCode = "DR05"
                 };
@@ -128,6 +136,8 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituencyv 5",
                     CloseDate = DateTime.UtcNow,
+                    EstablishmentStatusCode = "2",
+                    EstablishmentStatusName = "Closed",
                 };
 
                 mstrContext.Establishments.AddRange(establishment1, establishment2, establishment3, establishment4, establishment5);

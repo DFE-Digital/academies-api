@@ -158,6 +158,7 @@ namespace Dfe.Academies.Application.Establishment
                 .WithDiocese(establishment)
                 .WithEstablishmentType(establishment)
                 .WithEstablishmentGroupType(establishment)
+                .WithEstablishmentStatus(establishment)
                 .WithGor(establishment)
                 .WithPhaseOfEducation(establishment)
                 .WithReligiousCharacter(establishment)

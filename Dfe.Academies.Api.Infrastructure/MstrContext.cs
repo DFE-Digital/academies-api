@@ -109,6 +109,8 @@ public class MstrContext : DbContext
         establishmentConfiguration.Property(e => e.EstablishmentNumber).HasColumnName("EstablishmentNumber");
         establishmentConfiguration.Property(e => e.EstablishmentGroupTypeId).HasColumnName("FK_EstablishmentGroupType");
         establishmentConfiguration.Property(e => e.EstablishmentStatusId).HasColumnName("FK_EstablishmentStatus");
+        establishmentConfiguration.Property(e => e.EstablishmentStatusCode).HasColumnName("EstablishmentStatus (code)");
+        establishmentConfiguration.Property(e => e.EstablishmentStatusName).HasColumnName("EstablishmentStatus (name)");
         establishmentConfiguration.Property(e => e.EstablishmentTypeId).HasColumnName("FK_EstablishmentType");
         establishmentConfiguration.Property(e => e.LocalAuthorityId).HasColumnName("FK_LocalAuthority");
         establishmentConfiguration.Property(e => e.RegionId).HasColumnName("FK_Region");

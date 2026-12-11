@@ -218,6 +218,40 @@ namespace Dfe.Academies.Application.Tests.Establishment
         }
 
         [Fact]
+        public void WithEstablishmentStatus_MapsNameAndCode()
+        {
+            var establishment = new Domain.Establishment.Establishment
+            {
+                EstablishmentStatusName = "Open",
+                EstablishmentStatusCode = "1"
+            };
+
+            var result = new EstablishmentDtoBuilder()
+                .WithEstablishmentStatus(establishment)
+                .Build();
+
+            result.EstablishmentStatus.Should().BeEquivalentTo(new NameAndCodeDto
+            {
+                Name = "Open",
+                Code = "1"
+            });
+        }
+
+        [Fact]
+        public void WithEstablishmentStatus_WhenEstablishmentStatusIsNull_MapsEmptyStrings()
+        {
+            var result = new EstablishmentDtoBuilder()
+                .WithEstablishmentStatus(new Domain.Establishment.Establishment())
+                .Build();
+
+            result.EstablishmentStatus.Should().BeEquivalentTo(new NameAndCodeDto
+            {
+                Name = string.Empty,
+                Code = string.Empty
+            });
+        }
+
+        [Fact]
         public void WithGor_MapsNameAndCode()
         {
             var establishment = new Domain.Establishment.Establishment

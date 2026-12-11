@@ -76,6 +76,17 @@ namespace Dfe.Academies.Application.Establishment.V5
             return this;
         }
 
+        public EstablishmentDtoBuilder WithEstablishmentStatus(Domain.Establishment.Establishment establishment)
+        {
+            _dto.EstablishmentStatus = new NameAndCodeDto
+            {
+                Name = establishment?.EstablishmentStatusName ?? string.Empty,
+                Code = establishment?.EstablishmentStatusCode ?? string.Empty
+            };
+
+            return this;
+        }
+
         public EstablishmentDtoBuilder WithGor(Domain.Establishment.Establishment establishment)
         {
             _dto.Gor = new NameAndCodeDto

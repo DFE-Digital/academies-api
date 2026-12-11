@@ -28,6 +28,7 @@ namespace Dfe.Academies.Application.Establishment.V5
                 .WithLocalAuthority(establishment)
                 .WithDiocese(establishment)
                 .WithEstablishmentType(establishment)
+                .WithEstablishmentStatus(establishment)
                 .WithGor(establishment)
                 .WithPhaseOfEducation(establishment)
                 .WithReligiousCharacter(establishment)
