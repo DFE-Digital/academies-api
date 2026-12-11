@@ -1,0 +1,42 @@
+# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
+
+# This stage is used when running from VS in fast mode (Default for Debug configuration)
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+USER $APP_UID
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 8081
+
+# This stage is used to build the service project
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG BUILD_CONFIGURATION=Debug
+ARG CI=true
+ENV CI=${CI}
+WORKDIR /src
+COPY ["TramsDataApi/TramsDataApi.csproj", "TramsDataApi/"]
+COPY ["Dfe.Academies.Api.Infrastructure/Dfe.Academies.Infrastructure.csproj", "Dfe.Academies.Api.Infrastructure/"]
+COPY ["Dfe.Academies.Application/Dfe.Academies.Application.csproj", "Dfe.Academies.Application/"]
+COPY ["Dfe.Academies.Domain/Dfe.Academies.Domain.csproj", "Dfe.Academies.Domain/"]
+COPY ["Dfe.Academies.Utils/Dfe.Academies.Utils.csproj", "Dfe.Academies.Utils/"]
+
+COPY . .
+RUN --mount=type=secret,id=github_token dotnet nuget add source --username USERNAME --password $(cat /run/secrets/github_token) --store-password-in-clear-text --name github "https://nuget.pkg.github.com/DFE-Digital/index.json" && \
+    dotnet restore "TramsDataApi/TramsDataApi.csproj"
+RUN dotnet build "TramsDataApi/TramsDataApi.csproj" --no-restore -c $BUILD_CONFIGURATION -o /app/build
+
+# This stage is used to publish the service project to be copied to the final stage
+FROM build AS publish
+ARG BUILD_CONFIGURATION=Debug
+RUN dotnet publish "TramsDataApi/TramsDataApi.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+
+# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+USER root
+
+COPY script/dev-web-docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && \
+    chmod +x /app/docker-entrypoint.sh
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
