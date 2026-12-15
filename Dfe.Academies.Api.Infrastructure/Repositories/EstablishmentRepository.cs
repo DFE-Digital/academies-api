@@ -243,6 +243,8 @@ namespace Dfe.Academies.Infrastructure.Repositories
                     .Where(e => e.SK == establishment.EstablishmentTypeId).DefaultIfEmpty()
                 from establishmentGroupType in context.EstablishmentGroupTypes
                     .Where(e => e.SK == establishment.EstablishmentGroupTypeId).DefaultIfEmpty()
+                from establishmentStatus in context.EstablishmentStatuses
+                    .Where(e => e.SK == establishment.EstablishmentStatusId).DefaultIfEmpty()
                 from localAuthority in context.LocalAuthorities.Where(l => l.SK == establishment.LocalAuthorityId)
                     .DefaultIfEmpty()
                 from educationEstablishmentTrust in context.EducationEstablishmentTrusts
@@ -251,6 +253,7 @@ namespace Dfe.Academies.Infrastructure.Repositories
                 {
                     Establishment = establishment, IfdPipeline = ifdPipeline, LocalAuthority = localAuthority,
                     EstablishmentType = establishmentType, EstablishmentGroupType = establishmentGroupType,
+                    EstablishmentStatus = establishmentStatus,
                     EducationEstablishmentTrust = educationEstablishmentTrust
                 };
 
@@ -264,6 +267,7 @@ namespace Dfe.Academies.Infrastructure.Repositories
             result.LocalAuthority = queryResult.LocalAuthority;
             result.EstablishmentType = queryResult.EstablishmentType;
             result.EstablishmentGroupType = queryResult.EstablishmentGroupType;
+            result.EstablishmentStatus = queryResult.EstablishmentStatus;
             result.EducationEstablishmentTrust = queryResult.EducationEstablishmentTrust;
 
             return result;
@@ -376,6 +380,7 @@ namespace Dfe.Academies.Infrastructure.Repositories
         public LocalAuthority LocalAuthority { get; set; }
         public EstablishmentType EstablishmentType { get; set; }
         public EstablishmentGroupType EstablishmentGroupType { get; set; }
+        public EstablishmentStatus? EstablishmentStatus { get; set; }
         public EducationEstablishmentTrust? EducationEstablishmentTrust { get; set; }
     }
 }

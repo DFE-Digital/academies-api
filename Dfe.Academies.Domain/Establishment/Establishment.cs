@@ -12,8 +12,6 @@ namespace Dfe.Academies.Domain.Establishment
         public long? EstablishmentTypeId { get; set; }
         public long? EstablishmentGroupTypeId { get; set; }
         public long? EstablishmentStatusId { get; set; }
-        public string? EstablishmentStatusCode { get; set; }
-        public string? EstablishmentStatusName { get; set; }
         public long? RegionId { get; set; }
         public int? EstablishmentNumber { get; set; }
         public string? EstablishmentName { get; set; }
@@ -101,6 +99,7 @@ namespace Dfe.Academies.Domain.Establishment
         public LocalAuthority? LocalAuthority { get; set; }
         public EstablishmentType? EstablishmentType{ get; set; }
         public EstablishmentGroupType? EstablishmentGroupType{ get; set; }
+        public EstablishmentStatus? EstablishmentStatus { get; set; }
         
         public string? NurseryProvision { get; set; }
         public EducationEstablishmentTrust? EducationEstablishmentTrust { get; set; }
