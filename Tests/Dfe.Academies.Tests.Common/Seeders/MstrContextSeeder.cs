@@ -38,6 +38,21 @@ namespace Dfe.Academies.Tests.Common.Seeders
                 };
                 mstrContext.Trusts.AddRange(trust1, trust2);
 
+                // Populate EstablishmentStatus
+                var openStatus = new EstablishmentStatus
+                {
+                    SK = 1,
+                    Code = "1",
+                    Name = "Open"
+                };
+                var closedStatus = new EstablishmentStatus
+                {
+                    SK = 2,
+                    Code = "2",
+                    Name = "Closed"
+                };
+                mstrContext.EstablishmentStatuses.AddRange(openStatus, closedStatus);
+
                 // Populate Establishment
                 var establishment1 = new Establishment
                 {
@@ -54,8 +69,7 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 1",
                     CloseDate = null,
-                    EstablishmentStatusCode = "1",
-                    EstablishmentStatusName = "Open",
+                    EstablishmentStatusId = openStatus.SK,
                     Diocese = "Diocese test 0",
                     DioceseCode = "DR01"
                 };
@@ -75,8 +89,7 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 2",
                     CloseDate = null,
-                    EstablishmentStatusCode = "1",
-                    EstablishmentStatusName = "Open",
+                    EstablishmentStatusId = openStatus.SK,
                     Diocese = "Diocese test 1",
                     DioceseCode = "DR03"
                 };
@@ -96,8 +109,7 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituency 3",
                     CloseDate = DateTime.UtcNow,
-                    EstablishmentStatusCode = "2",
-                    EstablishmentStatusName = "Closed",
+                    EstablishmentStatusId = closedStatus.SK,
                 };
 
                 var establishment4 = new Establishment
@@ -115,8 +127,7 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituencyv 4",
                     CloseDate = DateTime.UtcNow,
-                    EstablishmentStatusCode = "2",
-                    EstablishmentStatusName = "Closed",
+                    EstablishmentStatusId = closedStatus.SK,
                     Diocese = "Diocese test 2",
                     DioceseCode = "DR05"
                 };
@@ -136,8 +147,7 @@ namespace Dfe.Academies.Tests.Common.Seeders
                     ModifiedBy = "System",
                     ParliamentaryConstituency = "Test Constituencyv 5",
                     CloseDate = DateTime.UtcNow,
-                    EstablishmentStatusCode = "2",
-                    EstablishmentStatusName = "Closed",
+                    EstablishmentStatusId = closedStatus.SK,
                 };
 
                 mstrContext.Establishments.AddRange(establishment1, establishment2, establishment3, establishment4, establishment5);

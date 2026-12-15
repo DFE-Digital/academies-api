@@ -24,6 +24,7 @@ public class MstrContext : DbContext
     public DbSet<Establishment> Establishments { get; set; } = null!;
     public DbSet<EstablishmentType> EstablishmentTypes { get; set; } = null!;
     public DbSet<EstablishmentGroupType> EstablishmentGroupTypes { get; set; } = null!;
+    public DbSet<EstablishmentStatus> EstablishmentStatuses { get; set; } = null!;
     public DbSet<EducationEstablishmentTrust> EducationEstablishmentTrusts { get; set; } = null!;
     public DbSet<LocalAuthority> LocalAuthorities { get; set; } = null!;
     public DbSet<IfdPipeline> IfdPipelines { get; set; } = null!;
@@ -49,6 +50,7 @@ public class MstrContext : DbContext
         modelBuilder.Entity<Establishment>(ConfigureEstablishment);
         modelBuilder.Entity<EstablishmentType>(ConfigureEstablishmentType);
         modelBuilder.Entity<EstablishmentGroupType>(ConfigureEstablishmentGroupType);
+        modelBuilder.Entity<EstablishmentStatus>(ConfigureEstablishmentStatus);
         modelBuilder.Entity<EducationEstablishmentTrust>(ConfigureEducationEstablishmentTrust);
         modelBuilder.Entity<LocalAuthority>(ConfigureLocalAuthority);
         modelBuilder.Entity<IfdPipeline>(ConfigureIfdPipeline);
@@ -109,8 +111,6 @@ public class MstrContext : DbContext
         establishmentConfiguration.Property(e => e.EstablishmentNumber).HasColumnName("EstablishmentNumber");
         establishmentConfiguration.Property(e => e.EstablishmentGroupTypeId).HasColumnName("FK_EstablishmentGroupType");
         establishmentConfiguration.Property(e => e.EstablishmentStatusId).HasColumnName("FK_EstablishmentStatus");
-        establishmentConfiguration.Property(e => e.EstablishmentStatusCode).HasColumnName("EstablishmentStatus (code)");
-        establishmentConfiguration.Property(e => e.EstablishmentStatusName).HasColumnName("EstablishmentStatus (name)");
         establishmentConfiguration.Property(e => e.EstablishmentTypeId).HasColumnName("FK_EstablishmentType");
         establishmentConfiguration.Property(e => e.LocalAuthorityId).HasColumnName("FK_LocalAuthority");
         establishmentConfiguration.Property(e => e.RegionId).HasColumnName("FK_Region");
@@ -189,6 +189,12 @@ public class MstrContext : DbContext
             .HasOne(x => x.EstablishmentGroupType)
             .WithMany()
             .HasForeignKey(x => x.EstablishmentTypeId)
+            .IsRequired(false);
+
+        establishmentConfiguration
+            .HasOne(x => x.EstablishmentStatus)
+            .WithMany()
+            .HasForeignKey(x => x.EstablishmentStatusId)
             .IsRequired(false);
 
         establishmentConfiguration
@@ -301,6 +307,12 @@ public class MstrContext : DbContext
     {
         establishmentGroupTypeConfiguration.HasKey(e => e.SK);
         establishmentGroupTypeConfiguration.ToTable("Ref_EducationEstablishmentGroupType", DEFAULT_SCHEMA);
+    }
+
+    private static void ConfigureEstablishmentStatus(EntityTypeBuilder<EstablishmentStatus> establishmentStatusConfiguration)
+    {
+        establishmentStatusConfiguration.HasKey(e => e.SK);
+        establishmentStatusConfiguration.ToTable("Ref_EducationEstablishmentStatus", DEFAULT_SCHEMA);
     }
 
     private static void ConfigureEducationEstablishmentLink(EntityTypeBuilder<EducationEstablishmentLink> educationEstablishmentLinkConfiguration)

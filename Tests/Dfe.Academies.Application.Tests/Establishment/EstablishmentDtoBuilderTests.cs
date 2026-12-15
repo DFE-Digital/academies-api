@@ -222,8 +222,11 @@ namespace Dfe.Academies.Application.Tests.Establishment
         {
             var establishment = new Domain.Establishment.Establishment
             {
-                EstablishmentStatusName = "Open",
-                EstablishmentStatusCode = "1"
+                EstablishmentStatus = new Domain.Establishment.EstablishmentStatus
+                {
+                    Name = "Open",
+                    Code = "1"
+                }
             };
 
             var result = new EstablishmentDtoBuilder()

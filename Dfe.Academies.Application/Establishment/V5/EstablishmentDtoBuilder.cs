@@ -80,8 +80,8 @@ namespace Dfe.Academies.Application.Establishment.V5
         {
             _dto.EstablishmentStatus = new NameAndCodeDto
             {
-                Name = establishment?.EstablishmentStatusName ?? string.Empty,
-                Code = establishment?.EstablishmentStatusCode ?? string.Empty
+                Name = establishment?.EstablishmentStatus?.Name ?? string.Empty,
+                Code = establishment?.EstablishmentStatus?.Code ?? string.Empty
             };
 
             return this;

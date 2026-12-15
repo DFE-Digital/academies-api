@@ -128,8 +128,8 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment.V5
                 dto.EstablishmentType.Name == establishment.EstablishmentType?.Name &&
                 dto.EstablishmentType.Code == establishment.EstablishmentType?.Code &&
 
-                dto.EstablishmentStatus!.Name == establishment.EstablishmentStatusName &&
-                dto.EstablishmentStatus.Code == establishment.EstablishmentStatusCode &&
+                dto.EstablishmentStatus!.Name == establishment.EstablishmentStatus?.Name &&
+                dto.EstablishmentStatus.Code == establishment.EstablishmentStatus?.Code &&
 
                 dto.Gor.Name == establishment.GORregion &&
 
