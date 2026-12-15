@@ -438,6 +438,9 @@ namespace Dfe.Academies.Application.Tests.Queries.Establishment
                 dto.EstablishmentGroupType.Name == establishment.EstablishmentGroupType?.Name &&
                 dto.EstablishmentGroupType.Code == establishment.EstablishmentGroupType?.Code &&
 
+                dto.EstablishmentStatus!.Name == establishment.EstablishmentStatusName &&
+                dto.EstablishmentStatus.Code == establishment.EstablishmentStatusCode &&
+
                 dto.Gor.Name == establishment.GORregion &&
 
                 dto.PhaseOfEducation.Name == establishment.PhaseOfEducation &&

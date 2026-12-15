@@ -2973,6 +2973,9 @@ namespace GovUK.Dfe.AcademiesApi.Client.Contracts
         [Newtonsoft.Json.JsonProperty("establishmentGroupType", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public NameAndCodeDto? EstablishmentGroupType { get; set; } = default!;
 
+        [Newtonsoft.Json.JsonProperty("establishmentStatus", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public NameAndCodeDto? EstablishmentStatus { get; set; } = default!;
+
         [Newtonsoft.Json.JsonProperty("gor", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public NameAndCodeDto? Gor { get; set; } = default!;
 

@@ -4619,6 +4619,14 @@
           "establishmentGroupType": {
             "$ref": "#/components/schemas/NameAndCodeDto"
           },
+          "establishmentStatus": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NameAndCodeDto"
+              }
+            ]
+          },
           "gor": {
             "$ref": "#/components/schemas/NameAndCodeDto"
           },
